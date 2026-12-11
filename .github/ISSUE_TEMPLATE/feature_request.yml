@@ -1,0 +1,28 @@
+name: Enhancement Request
+description: Propose a new validation rule, test improvement, or documentation update.
+title: "[Enhancement]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Change
+      description: What capability or validation check should be added?
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why It Matters
+      description: How does this improve reliability, clarity, or student learning?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - Returns HTTP 400 when ...
+        - Keeps functions under 30 lines
+    validations:
+      required: false

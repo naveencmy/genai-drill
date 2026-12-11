@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Departmental Circular Validator · Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f4f7fb;
+      --color-ink:     #1a2744;
+      --color-muted:   #3d4f72;
+      --color-soft:    #4a6285;
+      --color-accent:  #1b4f9c;
+      --color-rule:    rgba(26, 39, 68, 0.12);
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1120px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Blueprint Preset</p>
+    <h1>Departmental Request &amp; Circular Validator</h1>
+    <p class="subtitle">Raw HTTP boundary validation, deterministic local Ollama inference, and transparent PostgreSQL storage.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="validator-arch-title validator-arch-desc">
+        <title id="validator-arch-title">Departmental Circular Validator Architecture</title>
+        <desc id="validator-arch-desc">Client HTTP requests enter the FastAPI service, which validates inputs, calls local Ollama for JSON classification, and persists records in PostgreSQL.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#3d4f72"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#1b4f9c"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#1b4f9c"/>
+          </marker>
+        </defs>
+
+        <!-- Clean blueprint paper background -->
+        <rect width="100%" height="100%" fill="#f4f7fb"/>
+
+        <!-- Zone: Service Adapters (drawn before arrows and nodes) -->
+        <rect x="480" y="120" width="176" height="304" rx="8"
+              fill="rgba(26,39,68,0.02)" stroke="rgba(26,39,68,0.10)" stroke-width="0.8"/>
+        <rect x="516" y="124" width="104" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="568" y="133" fill="#4a6285" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.14em">APP ADAPTERS</text>
+
+        <!-- Arrows (drawn before boxes) -->
+        <!-- Client -> FastAPI -->
+        <line x1="160" y1="252" x2="236" y2="252" stroke="#1b4f9c" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- FastAPI -> Client return -->
+        <line x1="236" y1="280" x2="160" y2="280" stroke="#3d4f72" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- FastAPI -> Ollama Client (2-bend elbow, r=8) -->
+        <path d="M 388,248 H 432 Q 440,248 440,240 V 204 Q 440,196 448,196 H 492"
+              fill="none" stroke="#1b4f9c" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- FastAPI -> Database Layer (2-bend elbow, r=8) -->
+        <path d="M 388,280 H 432 Q 440,280 440,288 V 340 Q 440,348 448,348 H 492"
+              fill="none" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Ollama Client -> Local Ollama -->
+        <line x1="644" y1="196" x2="736" y2="196" stroke="#1b4f9c" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+        <!-- Database Layer -> PostgreSQL -->
+        <line x1="644" y1="348" x2="736" y2="348" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels (opaque mask + 6-10px gap from stroke) -->
+        <rect x="172" y="232" width="52" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="198" y="241" fill="#1b4f9c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">HTTP JSON</text>
+
+        <rect x="168" y="288" width="60" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="198" y="297" fill="#4a6285" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">201 / 4XX</text>
+
+        <rect x="396" y="216" width="36" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="414" y="225" fill="#1b4f9c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">CHECK</text>
+
+        <rect x="400" y="308" width="32" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="416" y="317" fill="#4a6285" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">CRUD</text>
+
+        <rect x="656" y="176" width="68" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="690" y="185" fill="#1b4f9c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">POST :11434</text>
+
+        <rect x="660" y="328" width="60" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="690" y="337" fill="#4a6285" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">PSYCOPG2</text>
+
+        <!-- Node 1: Client (input) -->
+        <rect x="40" y="224" width="120" height="80" rx="6" fill="#f4f7fb"/>
+        <rect x="40" y="224" width="120" height="80" rx="6" fill="rgba(61,79,114,0.10)" stroke="#4a6285" stroke-width="1"/>
+        <rect x="48" y="232" width="28" height="12" rx="2" fill="transparent" stroke="rgba(74,98,133,0.40)" stroke-width="0.8"/>
+        <text x="62" y="241" fill="#4a6285" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="100" y="264" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Client</text>
+        <text x="100" y="280" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">curl · Swagger</text>
+
+        <!-- Node 2: FastAPI App (focal) -->
+        <rect x="236" y="224" width="152" height="80" rx="6" fill="#f4f7fb"/>
+        <rect x="236" y="224" width="152" height="80" rx="6" fill="rgba(27,79,156,0.08)" stroke="#1b4f9c" stroke-width="1"/>
+        <rect x="244" y="232" width="28" height="12" rx="2" fill="transparent" stroke="rgba(27,79,156,0.45)" stroke-width="0.8"/>
+        <text x="258" y="241" fill="#1b4f9c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="312" y="264" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">FastAPI Service</text>
+        <text x="312" y="280" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">app/main.py :8000</text>
+
+        <!-- Node 3: Ollama Client (backend) -->
+        <rect x="492" y="156" width="152" height="80" rx="6" fill="#f4f7fb"/>
+        <rect x="492" y="156" width="152" height="80" rx="6" fill="#ffffff" stroke="#1a2744" stroke-width="1"/>
+        <rect x="500" y="164" width="32" height="12" rx="2" fill="transparent" stroke="rgba(26,39,68,0.40)" stroke-width="0.8"/>
+        <text x="516" y="173" fill="#1a2744" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HTTP</text>
+        <text x="568" y="196" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ollama Client</text>
+        <text x="568" y="212" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">temp=0 · 2 retries</text>
+
+        <!-- Node 4: Database Layer (backend) -->
+        <rect x="492" y="308" width="152" height="80" rx="6" fill="#f4f7fb"/>
+        <rect x="492" y="308" width="152" height="80" rx="6" fill="#ffffff" stroke="#1a2744" stroke-width="1"/>
+        <rect x="500" y="316" width="28" height="12" rx="2" fill="transparent" stroke="rgba(26,39,68,0.40)" stroke-width="0.8"/>
+        <text x="514" y="325" fill="#1a2744" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SQL</text>
+        <text x="568" y="348" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Database Layer</text>
+        <text x="568" y="364" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">app/database.py</text>
+
+        <!-- Node 5: Local Ollama (external) -->
+        <rect x="736" y="156" width="180" height="80" rx="6" fill="#f4f7fb"/>
+        <rect x="736" y="156" width="180" height="80" rx="6" fill="rgba(26,39,68,0.03)" stroke="rgba(26,39,68,0.30)" stroke-width="1"/>
+        <rect x="744" y="164" width="28" height="12" rx="2" fill="transparent" stroke="rgba(26,39,68,0.22)" stroke-width="0.8"/>
+        <text x="758" y="173" fill="#4a6285" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LLM</text>
+        <text x="826" y="196" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Local Ollama</text>
+        <text x="826" y="212" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">qwen2.5:3b /api/generate</text>
+
+        <!-- Node 6: PostgreSQL (store) -->
+        <rect x="736" y="308" width="180" height="80" rx="6" fill="#f4f7fb"/>
+        <rect x="736" y="308" width="180" height="80" rx="6" fill="rgba(26,39,68,0.05)" stroke="#3d4f72" stroke-width="1"/>
+        <rect x="744" y="316" width="28" height="12" rx="2" fill="transparent" stroke="rgba(61,79,114,0.45)" stroke-width="0.8"/>
+        <text x="758" y="325" fill="#3d4f72" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+        <text x="826" y="348" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PostgreSQL</text>
+        <text x="826" y="364" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">circular_records :5432</text>
+
+        <!-- Legend strip at bottom -->
+        <line x1="40" y1="472" x2="916" y2="472" stroke="rgba(26,39,68,0.12)" stroke-width="0.8"/>
+        <text x="40" y="492" fill="#3d4f72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="40" y="512" width="14" height="10" rx="2" fill="rgba(27,79,156,0.08)" stroke="#1b4f9c" stroke-width="1"/>
+        <text x="60" y="520" fill="#3d4f72" font-size="9" font-family="'Geist', system-ui, sans-serif">Focal router / primary flow</text>
+
+        <rect x="240" y="512" width="14" height="10" rx="2" fill="#ffffff" stroke="#1a2744" stroke-width="1"/>
+        <text x="260" y="520" fill="#3d4f72" font-size="9" font-family="'Geist', system-ui, sans-serif">Internal Python adapter</text>
+
+        <rect x="440" y="512" width="14" height="10" rx="2" fill="rgba(26,39,68,0.05)" stroke="#3d4f72" stroke-width="1"/>
+        <text x="460" y="520" fill="#3d4f72" font-size="9" font-family="'Geist', system-ui, sans-serif">State store / external engine</text>
+
+        <line x1="656" y1="517" x2="684" y2="517" stroke="#3d4f72" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="692" y="520" fill="#3d4f72" font-size="9" font-family="'Geist', system-ui, sans-serif">HTTP response path</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

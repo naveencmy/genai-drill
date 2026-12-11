@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validation Request Lifecycle · Sequence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f4f7fb;
+      --color-paper-2: #e8eef5;
+      --color-ink:     #1a2744;
+      --color-muted:   #3d4f72;
+      --color-soft:    #4a6285;
+      --color-accent:  #1b4f9c;
+      --color-rule:    rgba(26, 39, 68, 0.12);
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1120px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.95fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--color-rule);
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--color-muted);
+      flex-shrink: 0;
+    }
+
+    .card-dot.accent { background: var(--color-accent); }
+
+    .card h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .card p {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--color-muted);
+    }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · Blueprint Preset</p>
+    <h1>POST /api/v1/validate Request Lifecycle</h1>
+    <p class="subtitle">Synchronous validation path with a 2-retry JSON recovery loop against Ollama before PostgreSQL persistence.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="validator-seq-title validator-seq-desc">
+        <title id="validator-seq-title">Validation Request Lifecycle Sequence</title>
+        <desc id="validator-seq-desc">Sequence diagram showing Client posting to FastAPI, FastAPI running up to two JSON parse retries against Local Ollama, saving the verdict in PostgreSQL, and returning 201 Created.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#3d4f72"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#1b4f9c"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#1b4f9c"/>
+          </marker>
+        </defs>
+
+        <!-- Clean blueprint paper background -->
+        <rect width="100%" height="100%" fill="#f4f7fb"/>
+
+        <!-- Lifelines: Client 136 · FastAPI 368 · Ollama 600 · PostgreSQL 824 -->
+        <line x1="136" y1="108" x2="136" y2="496" stroke="rgba(26,39,68,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="368" y1="108" x2="368" y2="496" stroke="rgba(26,39,68,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="600" y1="108" x2="600" y2="496" stroke="rgba(26,39,68,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="824" y1="108" x2="824" y2="496" stroke="rgba(26,39,68,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- Activation bars -->
+        <rect x="364" y="152" width="8" height="316" fill="rgba(26,39,68,0.06)" stroke="#3d4f72" stroke-width="0.8"/>
+        <rect x="596" y="256" width="8" height="48" fill="rgba(26,39,68,0.06)" stroke="#3d4f72" stroke-width="0.8"/>
+        <rect x="820" y="368" width="8" height="48" fill="rgba(26,39,68,0.06)" stroke="#3d4f72" stroke-width="0.8"/>
+
+        <!-- M1: Client -> FastAPI -->
+        <line x1="136" y1="152" x2="364" y2="152" stroke="#1b4f9c" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="196" y="132" width="112" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="252" y="141" fill="#1b4f9c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">POST /VALIDATE</text>
+
+        <!-- LOOP Combined Fragment: FastAPI <-> Ollama -->
+        <rect x="328" y="188" width="312" height="140" rx="4"
+              fill="rgba(26,39,68,0.02)" stroke="rgba(26,39,68,0.22)" stroke-width="1"/>
+        <rect x="328" y="188" width="44" height="16" rx="2"
+              fill="#f4f7fb" stroke="rgba(26,39,68,0.22)" stroke-width="1"/>
+        <text x="350" y="199" fill="#3d4f72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.12em">LOOP</text>
+        <text x="380" y="220" fill="#3d4f72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              letter-spacing="0.04em">[retry &lt;= 2 on JSON parse failure]</text>
+
+        <!-- M2: FastAPI -> Ollama -->
+        <line x1="372" y1="256" x2="596" y2="256" stroke="#1b4f9c" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="424" y="236" width="120" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="484" y="245" fill="#1b4f9c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">OLLAMA TEMP=0</text>
+
+        <!-- M3: Ollama -> FastAPI (return dashed + filled) -->
+        <line x1="596" y1="304" x2="372" y2="304" stroke="#3d4f72" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="440" y="284" width="88" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="484" y="293" fill="#3d4f72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">JSON VERDICT</text>
+
+        <!-- M4: FastAPI -> PostgreSQL -->
+        <line x1="372" y1="368" x2="820" y2="368" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="536" y="348" width="120" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="596" y="357" fill="#3d4f72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">INSERT RECORD</text>
+
+        <!-- M5: PostgreSQL -> FastAPI (return dashed + filled) -->
+        <line x1="820" y1="416" x2="372" y2="416" stroke="#3d4f72" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="556" y="396" width="80" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="596" y="405" fill="#3d4f72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">ROW + ID</text>
+
+        <!-- M6: FastAPI -> Client (headline success, accent) -->
+        <line x1="364" y1="468" x2="140" y2="468" stroke="#1b4f9c" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="204" y="448" width="96" height="12" rx="2" fill="#f4f7fb"/>
+        <text x="252" y="457" fill="#1b4f9c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">201 CREATED</text>
+
+        <!-- Actor Boxes (drawn after arrows) -->
+        <rect x="64" y="48" width="144" height="60" rx="6" fill="#f4f7fb"/>
+        <rect x="64" y="48" width="144" height="60" rx="6" fill="rgba(61,79,114,0.10)" stroke="#4a6285" stroke-width="1"/>
+        <rect x="72" y="56" width="28" height="12" rx="2" fill="transparent" stroke="rgba(74,98,133,0.40)" stroke-width="0.8"/>
+        <text x="86" y="65" fill="#4a6285" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="136" y="84" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Client</text>
+        <text x="136" y="98" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">HTTP Caller</text>
+
+        <rect x="296" y="48" width="144" height="60" rx="6" fill="#f4f7fb"/>
+        <rect x="296" y="48" width="144" height="60" rx="6" fill="rgba(27,79,156,0.08)" stroke="#1b4f9c" stroke-width="1"/>
+        <rect x="304" y="56" width="28" height="12" rx="2" fill="transparent" stroke="rgba(27,79,156,0.45)" stroke-width="0.8"/>
+        <text x="318" y="65" fill="#1b4f9c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="368" y="84" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">FastAPI</text>
+        <text x="368" y="98" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">app/main.py</text>
+
+        <rect x="528" y="48" width="144" height="60" rx="6" fill="#f4f7fb"/>
+        <rect x="528" y="48" width="144" height="60" rx="6" fill="#ffffff" stroke="#1a2744" stroke-width="1"/>
+        <rect x="536" y="56" width="28" height="12" rx="2" fill="transparent" stroke="rgba(26,39,68,0.40)" stroke-width="0.8"/>
+        <text x="550" y="65" fill="#1a2744" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LLM</text>
+        <text x="600" y="84" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Local Ollama</text>
+        <text x="600" y="98" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">qwen2.5:3b</text>
+
+        <rect x="752" y="48" width="144" height="60" rx="6" fill="#f4f7fb"/>
+        <rect x="752" y="48" width="144" height="60" rx="6" fill="rgba(26,39,68,0.05)" stroke="#3d4f72" stroke-width="1"/>
+        <rect x="760" y="56" width="28" height="12" rx="2" fill="transparent" stroke="rgba(61,79,114,0.45)" stroke-width="0.8"/>
+        <text x="774" y="65" fill="#3d4f72" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+        <text x="824" y="84" fill="#1a2744" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PostgreSQL</text>
+        <text x="824" y="98" fill="#3d4f72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">circular_records</text>
+
+        <!-- Legend strip at bottom -->
+        <line x1="64" y1="528" x2="896" y2="528" stroke="rgba(26,39,68,0.12)" stroke-width="0.8"/>
+        <text x="64" y="548" fill="#3d4f72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <line x1="64" y1="568" x2="96" y2="568" stroke="#1b4f9c" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="104" y="571" fill="#3d4f72" font-size="9" font-family="'Geist', system-ui, sans-serif">HTTP / headline response</text>
+
+        <line x1="296" y1="568" x2="328" y2="568" stroke="#3d4f72" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="336" y="571" fill="#3d4f72" font-size="9" font-family="'Geist', system-ui, sans-serif">Internal sync call</text>
+
+        <line x1="504" y1="568" x2="536" y2="568" stroke="#3d4f72" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="544" y="571" fill="#3d4f72" font-size="9" font-family="'Geist', system-ui, sans-serif">Return payload</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <p class="eyebrow">FAIL-FAST VALIDATION</p>
+        <div class="card-header">
+          <span class="card-dot"></span>
+          <h3>422 &amp; 400 Before Inference</h3>
+        </div>
+        <p>Pydantic rejects missing or short fields with 422; domain rules reject unknown departments or blank strings with 400 before calling Ollama.</p>
+      </div>
+      <div class="card">
+        <p class="eyebrow">DETERMINISTIC RETRIES</p>
+        <div class="card-header">
+          <span class="card-dot accent"></span>
+          <h3>Temperature 0 + 2 JSON Retries</h3>
+        </div>
+        <p>FastAPI retries up to twice if Ollama emits malformed JSON, returning 422 after exhausting retries or 504 on a 30s timeout.</p>
+      </div>
+      <div class="card">
+        <p class="eyebrow">TRANSPARENT SQL</p>
+        <div class="card-header">
+          <span class="card-dot"></span>
+          <h3>201 Created via RETURNING</h3>
+        </div>
+        <p>PostgreSQL assigns the serial ID and timestamp via INSERT ... RETURNING so GET /api/v1/records can inspect saved verdicts immediately.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

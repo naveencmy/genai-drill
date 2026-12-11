@@ -1,0 +1,10 @@
+# Normalize text files to LF across Windows, macOS, and Linux
+* text=auto eol=lf
+
+*.py text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
