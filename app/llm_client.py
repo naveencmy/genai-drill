@@ -55,11 +55,10 @@ def _call_ollama(prompt: str) -> str:
         )
         response.raise_for_status()
         return response.json().get("response", "")
-    except httpx.HTTPError as exc:
-        raise LLMResponseError(f"Local LLM HTTP failure: {exc}") from exc
     except httpx.TimeoutException as exc:
         raise LLMTimeoutError("Local LLM request timed out.") from exc
-
+    except httpx.HTTPError as exc:
+        raise LLMResponseError(f"Local LLM HTTP failure: {exc}") from exc
 
 def _parse_llm_json(raw_text: str) -> LLMValidationResult:
     """Parse and validate the model's JSON text against LLMValidationResult."""

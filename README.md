@@ -84,6 +84,8 @@ pip install -r requirements.txt
 ### 4. Configure environment variables and database
 ```bash
 cp .env.example .env
+# Windows CMD:
+copy .env.example .env
 # Edit .env if your PostgreSQL username/password differs
 
 createdb circular_validator
