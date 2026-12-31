@@ -55,10 +55,10 @@ def _call_ollama(prompt: str) -> str:
         )
         response.raise_for_status()
         return response.json().get("response", "")
-    except httpx.HTTPError as exc:
-        raise LLMResponseError(f"Local LLM HTTP failure: {exc}") from exc
     except httpx.TimeoutException as exc:
         raise LLMTimeoutError("Local LLM request timed out.") from exc
+    except httpx.HTTPError as exc:
+        raise LLMResponseError(f"Local LLM HTTP failure: {exc}") from exc
 
 
 def _parse_llm_json(raw_text: str) -> LLMValidationResult:
@@ -69,15 +69,27 @@ def _parse_llm_json(raw_text: str) -> LLMValidationResult:
 
 def validate_with_llm(department: str, title: str, body: str) -> LLMValidationResult:
     """Validate a circular with Ollama, retrying up to 2 times if JSON parsing fails."""
-    prompt = _build_prompt(department, title, body)
+    base_prompt = _build_prompt(department, title, body)
+    prompt = base_prompt
     last_error: Exception | None = None
 
-    for _attempt in range(MAX_JSON_RETRIES + 1):
+    for attempt in range(MAX_JSON_RETRIES + 1):
         raw_text = _call_ollama(prompt)
+
         try:
             return _parse_llm_json(raw_text)
+
         except (json.JSONDecodeError, ValidationError, TypeError) as exc:
             last_error = exc
+
+            if attempt < MAX_JSON_RETRIES:
+                prompt = (
+                    base_prompt
+                    + "\nYour previous response failed JSON/schema validation.\n"
+                    + f"Validation error: {exc}\n"
+                    + "Return only a corrected JSON object matching the exact schema. "
+                    "Do not add markdown."
+                )
 
     raise LLMResponseError(
         f"Model failed to return valid JSON after {MAX_JSON_RETRIES + 1} attempts: {last_error}"
