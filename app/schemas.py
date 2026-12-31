@@ -16,6 +16,12 @@ class CircularRequest(BaseModel):
         examples=["All 2nd-year CSE students must submit lab records by Friday 5:00 PM."],
     )
 
+class LLMExtractionResult(BaseModel):
+    """Raw entities extracted from a circular by the local LLM."""
+
+    start_date: str | None = None
+    end_date: str | None = None
+
 
 class LLMValidationResult(BaseModel):
     """Structured JSON verdict expected from the local Ollama model."""
